@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏎️ ELIMINATION SPEEDWAY: SHARING RACE! 🏁</title>
+    <style>
+        :root {
+            --track-bg: #27272a;
+            --finish-line: #ffffff;
+            --gold: #f59e0b;
+            --neon-blue: #06b6d4;
+            --neon-pink: #ec4899;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        body {
+            background: #09090b;
+            color: #f4f4f5;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            color: var(--gold);
+            font-size: 3rem;
+            text-shadow: 3px 3px 0px #000, 0 0 20px rgba(245, 158, 11, 0.5);
+            font-style: italic;
+        }
+
+        header p {
+            font-family: 'Segoe UI', sans-serif;
+            color: #a1a1aa;
+            font-weight: bold;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .game-layout {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+
+        .panel {
+            background: #18181b;
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 3px solid #3f3f46;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+        }
+
+        .panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            border-bottom: 2px solid #3f3f46;
+            padding-bottom: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #3f3f46;
+            border-radius: 8px;
+            background: #09090b;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #7f1d1d;
+            transition: all 0.1s;
+            text-transform: uppercase;
+            font-style: italic;
+            margin-top: 1rem;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7f1d1d;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #71717a 0%, #3f3f46 100%);
+            box-shadow: 0 6px 0 #27272a;
+            font-size: 1rem;
+            padding: 0.5rem;
+        }
+        .btn-secondary:active {
+            box-shadow: 0 2px 0 #27272a;
+        }
+
+        /* 🏎️ RACE TRACK STYLES 🏎️ */
+        .race-arena {
+            background: #111;
+            border: 4px solid var(--gold);
+            border-radius: 16px;
+            padding: 1.5rem 2rem 1.5rem 1rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+            min-height: 200px;
+        }
+
+        .track-lane {
+            background: var(--track-bg);
+            height: 60px;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px dashed #52525b;
+            border-top: 2px dashed #52525b;
+        }
+
+        .lane-label {
+            position: absolute;
+            left: 10px;
+            font-size: 1rem;
+            color: #e4e4e7;
+            z-index: 2;
+            text-shadow: 2px 2px 2px #000;
+            max-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-transform: uppercase;
+        }
+
+        .racer-car {
+            font-size: 2.2rem;
+            position: absolute;
+            left: 140px; /* Starting Line */
+            transition: left 0.1s linear;
+            z-index: 3;
+            filter: drop-shadow(2px 4px 2px rgba(0,0,0,0.5));
+        }
+
+        .finish-line-banner {
+            position: absolute;
+            right: 40px;
+            top: 0;
+            bottom: 0;
+            width: 15px;
+            background-color: #fff;
+            background-image: 
+                linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000),
+                linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+            background-size: 10px 10px;
+            background-position: 0 0, 5px 5px;
+            border-left: 2px solid #000;
+            border-right: 2px solid #000;
+        }
+
+        /* 📋 DONE LIST / LEADERBOARD */
+        .done-list {
+            list-style: none;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: bold;
+        }
+
+        .done-item {
+            background: #27272a;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+
+        /* 🏆 PODIUM / WINNER POPUP 🏆 */
+        .podium-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .podium-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .podium-box {
+            background: #27272a;
+            border: 5px solid var(--gold);
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.7);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px var(--gold);
+        }
+
+        .podium-overlay.show .podium-box {
+            transform: scale(1);
+        }
+
+        .podium-box h1 {
+            color: var(--gold);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        #winnerName {
+            font-size: 3rem;
+            color: #fff;
+            margin: 1.5rem 0;
+            text-shadow: 0 0 15px var(--neon-blue);
+            text-transform: uppercase;
+        }
+
+        .close-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #047857;
+            text-transform: uppercase;
+        }
+        .close-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #047857;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏎️ THE ELIMINATION GRAND PRIX 🏁</h1>
+        <p>Ang Mananalo ang Isasalang, at Hindi na Makakauulit sa Susunod na Karera!</p>
+    </header>
+
+    <div class="game-layout">
+        <!-- PIT STOP (INPUTS & CONTROL) -->
+        <div>
+            <div class="panel">
+                <h2>🛠️ PIT STOP (RACERS)</h2>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display:block; margin-bottom: 0.5rem; color:#a1a1aa; font-family:sans-serif; font-weight:bold;">MGA NATITIRANG SASALI:</label>
+                    <textarea id="racerInput" rows="10" placeholder="TEAM 1&#10;TEAM 2&#10;TEAM 3&#10;TEAM 4&#10;TEAM 5"></textarea>
+                </div>
+                <button class="btn" onclick="startRace()">🏁 START THE RACE! 🏁</button>
+                <button class="btn btn-secondary" style="margin-top:0.5rem;" onclick="resetGame()">🔄 RESET WHOLE GAME</button>
+            </div>
+
+            <!-- HISTORY / LEADERBOARD PANEL -->
+            <div class="panel">
+                <h2 style="color: var(--success);">✅ TAPOS NA MAG-SHARE</h2>
+                <ul id="doneList" class="done-list">
+                    <li style="color:#71717a; font-family:sans-serif; font-weight:normal; font-style:italic;">Wala pa...</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- THE RACE TRACK -->
+        <div class="panel" style="flex-grow: 1;">
+            <h2>Roadway View (<span id="activeCount">0</span> Racers Left)</h2>
+            <div class="race-arena" id="raceArena">
+                <p style="color: #71717a; text-align: center; font-family: sans-serif; padding: 2rem;">Maglagay ng mga pangalan sa itaas at pindutin ang "START THE RACE!"</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WINNER MODAL -->
+<div class="podium-overlay" id="podiumModal">
+    <div class="podium-box">
+        <h1>🏆 RACE CHAMPION 🏆</h1>
+        <p style="font-family: sans-serif; color: #a1a1aa; font-weight: bold; font-size: 1.2rem;">Ang Unang Nakatawid at Magbabahagi ng Kaalaman/Talent ay si:</p>
+        <div id="winnerName">RACER X</div>
+        <button class="close-btn" onclick="removeWinnerAndSave()">DONE SHARING & ELIMINATE 👍</button>
+    </div>
+</div>
+
+<script>
+    let isRacing = false;
+    let raceInterval;
+    let lastWinner = "";
+    const carsList = ['✈︎', '⛟', '🧑🏼‍🦽‍➡️', '🏃🏼‍♂️‍➡️', '🧑🏻‍🦼‍➡️', '🚀', '👉', '🛸'];
+    let finishedRacers = []; // Dito itatabi ang mga tapos na
+
+    // SOUND FX SYSTEM
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freq, type, duration, volume = 0.1) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function playRaceStart() {
+        playSound(400, 'sine', 0.15);
+        setTimeout(() => playSound(400, 'sine', 0.15), 200);
+        setTimeout(() => playSound(400, 'sine', 0.15), 400);
+        setTimeout(() => playSound(800, 'square', 0.4, 0.15), 600);
+    }
+
+    function playVictoryLap() {
+        setTimeout(() => playSound(523.25, 'triangle', 0.15), 0);  
+        setTimeout(() => playSound(659.25, 'triangle', 0.15), 100); 
+        setTimeout(() => playSound(783.99, 'triangle', 0.15), 200); 
+        setTimeout(() => playSound(1046.50, 'square', 0.5), 300);  
+    }
+
+    function getRacers() {
+        return document.getElementById('racerInput').value.split('\n')
+                   .map(name => name.trim()).filter(name => name.length > 0);
+    }
+
+    // Unang load o update ng bilang ng racers
+    function updateActiveCount() {
+        const racers = getRacers();
+        document.getElementById('activeCount').innerText = racers.length;
+    }
+    // Makinig sa bawat pag-type ng user sa textarea
+    document.getElementById('racerInput').addEventListener('input', updateActiveCount);
+
+    function startRace() {
+        if (isRacing) return;
+
+        const racers = getRacers();
+        if (racers.length === 0) {
+            alert("Ubos na o walang laman ang listahan ng racers sa Pit Stop!");
+            return;
+        }
+        if (racers.length === 1) {
+            alert(`Si ${racers[0]} na lang ang natitira! Siya na ang awtomatikong mag-seshare.`);
+            declareWinner(racers[0]);
+            return;
+        }
+        if (racers.length > 8) {
+            alert("Paalala: Hanggang 8 racers lang bawat round para maganda ang karera sa screen!");
+            return;
+        }
+
+        isRacing = true;
+        const arena = document.getElementById('raceArena');
+        arena.innerHTML = '<div class="finish-line-banner"></div>'; 
+
+        // Ihanda ang mga posisyon ng racers
+        const racersData = racers.map((name, index) => {
+            const lane = document.createElement('div');
+            lane.className = 'track-lane';
+            
+            const label = document.createElement('div');
+            label.className = 'lane-label';
+            label.innerText = `${index + 1}. ${name}`;
+            
+            const car = document.createElement('div');
+            car.className = 'racer-car';
+            car.id = `car-${index}`;
+            car.innerText = carsList[index % carsList.length];
+
+            lane.appendChild(label);
+            lane.appendChild(car);
+            arena.appendChild(lane);
+
+            return {
+                id: `car-${index}`,
+                name: name,
+                currentLeft: 140 
+            };
+        });
+
+        playRaceStart();
+
+        setTimeout(() => {
+            const trackWidth = arena.clientWidth;
+            const finishLinePixels = trackWidth - 110; 
+
+            raceInterval = setInterval(() => {
+                playSound(100 + Math.random() * 80, 'sawtooth', 0.04, 0.04);
+
+                for (let i = 0; i < racersData.length; i++) {
+                    let racer = racersData[i];
+                    
+                    // Pure Random Speed Injection
+                    const speed = Math.floor(Math.random() * 14) + 3; 
+                    racer.currentLeft += speed;
+
+                    const carElement = document.getElementById(racer.id);
+                    if (carElement) {
+                        carElement.style.left = racer.currentLeft + 'px';
+                    }
+
+                    if (racer.currentLeft >= finishLinePixels) {
+                        clearInterval(raceInterval);
+                        isRacing = false;
+                        declareWinner(racer.name);
+                        break;
+                    }
+                }
+            }, 60); 
+        }, 600);
+    }
+
+    function declareWinner(name) {
+        playVictoryLap();
+        lastWinner = name;
+        document.getElementById('winnerName').innerText = name;
+        setTimeout(() => {
+            document.getElementById('podiumModal').classList.add('show');
+        }, 500);
+    }
+
+    // 🛑 ETO ANG PINAKAMAHALAGANG UPDATE (ELIMINATION LOGIC) 🛑
+    function removeWinnerAndSave() {
+        // 1. Isara ang popup modal
+        document.getElementById('podiumModal').classList.remove('show');
+
+        // 2. Ipasok ang nanalo sa listahan ng tapos na
+        finishedRacers.push(lastWinner);
+        renderDoneList();
+
+        // 3. Tanggalin ang nanalo sa textarea para hindi na siya makasali sa susunod
+        const currentRacers = getRacers();
+        const updatedRacers = currentRacers.filter(racer => racer !== lastWinner);
+        
+        // Ibalik sa text box ang mga natitirang pangalan na lang
+        document.getElementById('racerInput').value = updatedRacers.join('\n');
+        
+        // I-update ang counter ng natitira
+        updateActiveCount();
+
+        // Linisin ang track para sa susunod na game
+        document.getElementById('raceArena').innerHTML = `
+            <p style="color: #10b981; text-align: center; font-family: sans-serif; padding: 2rem; font-weight: bold;">
+                🏁 Handang-handa na para sa susunod na Lap! Pindutin lang muli ang START THE RACE.
+            </p>
+        `;
+    }
+
+    // I-update ang listahan ng mga tapos na mag-share sa UI
+    function renderDoneList() {
+        const listContainer = document.getElementById('doneList');
+        if (finishedRacers.length === 0) {
+            listContainer.innerHTML = '<li style="color:#71717a; font-family:sans-serif; font-weight:normal; font-style:italic;">Wala pa...</li>';
+            return;
+        }
+
+        listContainer.innerHTML = finishedRacers.map((name, index) => `
+            <li class="done-item">
+                <span>🏅 Rank ${index + 1}: ${name}</span>
+                <span style="color: var(--success);">COMPLETED ✓</span>
+            </li>
+        `).join('');
+    }
+
+    // I-reset ang laro pabalik sa una
+    function resetGame() {
+        if(confirm("Sigurado ka bang gusto mong i-reset ang buong laro at burahin ang history ng mga tapos na?")) {
+            finishedRacers = [];
+            renderDoneList();
+            document.getElementById('racerInput').value = "TEAM 1\nTEAM 2\nTEAM 3\nTEAM 4\nTEAM 5";
+            updateActiveCount();
+            document.getElementById('raceArena').innerHTML = '<p style="color: #71717a; text-align: center; font-family: sans-serif; padding: 2rem;">Naka-reset na! Pindutin ang "START THE RACE!"</p>';
+        }
+    }
+
+    // Pagbukas ng page, i-compute agad kung ilang racers ang default
+    updateActiveCount();
+</script>
+
+</body>
+</html>
